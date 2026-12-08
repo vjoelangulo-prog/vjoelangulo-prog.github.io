@@ -11,7 +11,7 @@ let ctx=null,out=null,an=null,gen=0,srcs=[],chk=null,micS=null,mon=null,warned=f
 function unlock(){try{
 if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
 out=ctx.createGain();an=ctx.createAnalyser();an.fftSize=512;const mu=ctx.createGain();mu.gain.value=0;
-const cp=ctx.createDynamicsCompressor();out.gain.value=0.9;out.connect(cp);cp.connect(ctx.destination);out.connect(an);an.connect(mu);mu.connect(ctx.destination)}
+const cp=ctx.createDynamicsCompressor();cp.threshold.value=-20;cp.knee.value=18;cp.ratio.value=8;cp.attack.value=0.003;cp.release.value=0.2;out.gain.value=0.72;out.connect(cp);cp.connect(ctx.destination);out.connect(an);an.connect(mu);mu.connect(ctx.destination)}
 if(ctx.state=='suspended')ctx.resume()}catch(e){}}
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,unlock,{passive:true}));
 const clean=t=>String(t).replace(/https?:\/\/\S+/g,' enlace ').replace(/[*_#`~>|]/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,' ').replace(/\s*\n+\s*/g,'. ').replace(/\.{2,}/g,'.').replace(/\s+/g,' ').trim();
@@ -42,7 +42,7 @@ throw err||new Error('sin respuesta')}
 function decode(b64){
 const bin=atob(b64),n=bin.length>>1,buf=ctx.createBuffer(1,n,24000),ch=buf.getChannelData(0);
 for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
-const f=Math.min(240,n>>1);for(let i=0;i<f;i++){const g=i/f;ch[i]*=g;ch[n-1-i]*=g}
+const f=Math.min(620,n>>1);for(let i=0;i<f;i++){const g=i/f;ch[i]*=g;ch[n-1-i]*=g}
 return buf}
 function stopAll(){gen++;clearInterval(chk);srcs.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});srcs=[];stopMic()}
 const after=(s,f)=>{if(s._d)f();else s.onended=()=>{s._d=1;f()}};
