@@ -59,6 +59,5 @@ setInterval(tick,20000);addEventListener('pagehide',tick);setTimeout(tick,3000)}
 (async()=>{let ok=false;try{if(navigator.storage&&navigator.storage.persist){ok=await navigator.storage.persisted();if(!ok)ok=await navigator.storage.persist()}}catch(e){}
 const o=$('bo');if(o){o.style.color=ok?'#2fffa0':'#5b7a99';o.textContent=ok?'✔ Almacenamiento protegido: Android no borrará tus datos por falta de espacio':'Almacenamiento no protegido. Instala Jarvis como app para mejorarlo.'}})();
 stat();
-try{const l=+localStorage.jlastbk||0,hoy=new Date().toDateString();
-if(has()&&(!l||Date.now()-l>7*864e5)&&localStorage.jbkn!=hoy){localStorage.jbkn=hoy;add('j','Hace tiempo que no haces un respaldo. Ve a ⚙ → SISTEMA → RESPALDO y toca DESCARGAR.',Date.now(),false)}}catch(e){}
+try{}catch(e){}
 })();
