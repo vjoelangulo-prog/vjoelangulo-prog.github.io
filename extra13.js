@@ -9,7 +9,7 @@ b.systemInstruction.parts[0].text+=' Hablas como J.A.R.V.I.S., el mayordomo de i
 return oc(b)};
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 const WK=/(jarvis|yarvis|harvis|jarbis|yervis|charvis|jarvi|garvis|jarves|yarbis)/gi;
-let w=null,wOn=false,tmr=null,rest='';
+let w=null,wOn=false,tmr=null,rest='';let hfFails=0,hfLastEnd=0;
 const btn=document.createElement('button');btn.className='ib';btn.id='hf';btn.textContent='👂';
 const sp=document.querySelector('#mainbar .sp');if(sp)sp.replaceWith(btn);
 const paint=()=>{btn.style.opacity=cfg.hf=='1'?'1':'.45';btn.style.boxShadow=cfg.hf=='1'?'0 0 18px var(--a)':'none'};
@@ -22,10 +22,10 @@ w.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0
 let m=null,x;WK.lastIndex=0;while((x=WK.exec(t)))m=x;if(!m)return;
 rest=t.slice(m.index+m[0].length).replace(/^[\s,.:;!¡¿?]+/,'').trim();
 clearTimeout(tmr);tmr=setTimeout(()=>{const r=rest;rest='';stopW();r.length>2?send(r):ack()},1300)};
-w.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){cfg.hf='0';sv();paint();stopW();add('j','Permite el micrófono para el modo manos libres.',Date.now(),false)}};
-w.onend=()=>{wOn=false;w=null};
+w.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){cfg.hf='0';sv();paint();stopW();add('j','Permite el micrófono para el modo manos libres.',Date.now(),false);return}if(e.error!='no-speech')hfFails++;else hfFails=0;hfLastEnd=Date.now()};
+w.onend=()=>{wOn=false;w=null;hfLastEnd=Date.now()};
 try{w.start()}catch(e){wOn=false}}
-setInterval(()=>{if(cfg.hf=='1'&&state==''&&!wOn)startW();else if(wOn&&(cfg.hf!='1'||state!=''))stopW()},700);
+setInterval(()=>{if(wOn&&(cfg.hf!='1'||state!=''))return stopW();if(cfg.hf!='1'||state!=''||wOn)return;const gap=Math.min(2500+hfFails*1500,12000);if(Date.now()-hfLastEnd<gap)return;startW()},900);
 btn.onclick=()=>{cfg.hf=cfg.hf=='1'?'0':'1';sv();paint();const s=$('hfm');if(s)s.value=cfg.hf;if(cfg.hf=='1')S('','DI «JARVIS»');else stopW()};
 paint();
 const osp=window.speak;
