@@ -18,7 +18,7 @@ if(!silent){const m='Dejé de ver tu pantalla, '+A()+'.';add('j',m);speak(m)}}
 
 async function startScreen(){
 try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false})}
-catch(e){add('j','No pude conectarme a tu pantalla, '+A()+'. Debes aceptar en el cuadro que pide el navegador.',Date.now(),false);return false}
+catch(e){add('j','No pude conectarme a tu pantalla, '+A()+'. Error del navegador: '+(e.name||'')+' '+(e.message||e),Date.now(),false);return false}
 screenVideo=document.createElement('video');screenVideo.srcObject=screenStream;screenVideo.muted=true;screenVideo.playsInline=true;
 await screenVideo.play().catch(()=>{});
 screenStream.getVideoTracks()[0].onended=()=>stopScreen(false);

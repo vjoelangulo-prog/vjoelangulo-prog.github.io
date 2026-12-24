@@ -24,7 +24,7 @@ setTimeout(()=>{try{s.getTracks().forEach(tr=>tr.stop())}catch(e){}if(hfNoiseStr
 function stopW(){clearTimeout(tmr);wOn=false;if(w){try{w.onend=null;w.onresult=null;w.onerror=null;w.abort()}catch(e){}w=null}}
 function ack(){const L=['Sí, '+cfg.addr+'.','A sus órdenes.','Dígame, '+cfg.addr+'.','Aquí estoy, '+cfg.addr+'.'],t=L[Math.floor(Math.random()*L.length)];
 add('j',t);speak(t);let n=0;const iv=setInterval(()=>{if(++n>60){clearInterval(iv);return}if(state==''){clearInterval(iv);$('mic').click()}},250)}
-function startW(){if(!R||wOn||cfg.hf!='1'||state!=''||document.hidden)return;
+function startW(){if(!R||wOn||cfg.hf!='1'||state!='')return;
 primeNoise();
 wOn=true;w=new R();w.lang=cfg.lang;w.continuous=true;w.interimResults=true;
 w.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;t=t.trim();
