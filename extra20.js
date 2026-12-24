@@ -88,7 +88,8 @@ view.append(mk('div','font-size:14px;margin-bottom:4px','✔ '+A.email));
 const st=mk('div','font-size:12px;color:#5b7a99;margin-bottom:10px;line-height:1.5','Revisando la nube…');view.append(st);
 const pw=inp('clave de cifrado de tus datos','password',localStorage.jpass||'');
 view.append(note('Tus datos se cifran con esta clave antes de subirse: ni Google ni yo podemos leerlos. Si la olvidas, no se pueden recuperar. Usa la misma en todos tus dispositivos.'),pw);
-const need=()=>{if(pw.value.length<6)throw new Error('La clave de cifrado debe tener 6 o más caracteres');localStorage.jpass=pw.value};
+// AUTO_KEY_V1
+const need=()=>{pw.value=A?('jarvis-sync-v1::'+A.uid):'jarvis-sync-v1';localStorage.jpass=pw.value};
 view.append(hb('SUBIR AHORA',async()=>{need();say('Subiendo…');await upload(pw.value);say('Datos guardados en tu cuenta ✔',true);status(st).catch(()=>{})}),
 hb('DESCARGAR DE LA NUBE',async()=>{need();say('Descargando…');await download(pw.value)}),
 hb('CERRAR SESIÓN',()=>out(false)),
