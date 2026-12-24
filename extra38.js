@@ -28,7 +28,7 @@ if(!r.ok){let msg='Error de ElevenLabs ('+r.status+')';try{const j=await r.json(
 return await r.blob()}
 
 window.speak=function(t){
-if(cfg.vmode!=='11labs')return prevSpeak(t);
+if(!cfg.el11.key)return prevSpeak(t);
 if(!cfg.el11.key){if(!warned11){warned11=true;add('j','Falta tu clave de ElevenLabs, '+A()+'. Pégala en Ajustes, Voz.',Date.now(),false)}return phoneFallback(t)}
 stop11();const my=++gen11,text=clean11(t);
 if(!text){S('','TOCA PARA HABLAR');return}
