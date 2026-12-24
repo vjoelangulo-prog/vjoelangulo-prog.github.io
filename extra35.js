@@ -54,9 +54,9 @@ const song=m[1].trim();add('u',t);learnTaste(song);askPlatform(song,song);return
 m=OPEN_RE.exec(t);
 if(m){const target=m[1].trim();
 for(const k in SITES){if(SITES[k].re.test(target)){add('u',t);
-if(k==='youtube'){const rest=target.replace(SITES.youtube.re,'').trim();openUrl(rest?ytSearch(rest):SITES.youtube.url)}
+if(k==='youtube'){const rest=target.replace(SITES.youtube.re,'').trim();ok=openUrl(rest?ytSearch(rest):SITES.youtube.url)}
 else openUrl(SITES[k].url);
-say('Abrí '+SITES[k].name+', '+A()+'. Siempre se abre en este mismo navegador: no puedo elegir otro desde aquí.');return}}}
+if(ok!==false)say('✅ Abrí '+SITES[k].name+' en una pestaña nueva, '+A()+'.');return}}}
 
 return prev(t)};
 })();
