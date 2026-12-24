@@ -9,7 +9,7 @@ b.systemInstruction.parts[0].text+=' Hablas como J.A.R.V.I.S., el mayordomo de i
 return oc(b)};
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 const WK=/(jarvis|yarvis|harvis|jarbis|yervis|charvis|jarvi|garvis|jarves|yarbis)/gi;
-let w=null,wOn=false,tmr=null,rest='';let hfFails=0,hfLastEnd=0;
+let w=null,wOn=false,tmr=null,rest='';let hfFails=0,hfLastEnd=0;let convMode=false;
 const btn=document.createElement('button');btn.className='ib';btn.id='hf';btn.textContent='👂';
 const sp=document.querySelector('#mainbar .sp');if(sp)sp.replaceWith(btn);
 const paint=()=>{btn.style.opacity=cfg.hf=='1'?'1':'.45';btn.style.boxShadow=cfg.hf=='1'?'0 0 18px var(--a)':'none'};
@@ -28,14 +28,22 @@ function startW(){if(!R||wOn||cfg.hf!='1'||state!=''||document.hidden)return;
 primeNoise();
 wOn=true;w=new R();w.lang=cfg.lang;w.continuous=true;w.interimResults=true;
 w.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;t=t.trim();
+if(convMode){
+WK.lastIndex=0;
+if(WK.test(t)){clearTimeout(tmr);convMode=false;stopW();const m='Dejo de escucharte directamente, '+(cfg.addr||'señor')+'. Di «Jarvis» cuando me necesites.';add('j',m);speak(m);return}
+if(t.length<2)return;
+clearTimeout(tmr);tmr=setTimeout(()=>{const r=t;stopW();send(r)},1300);
+return}
 let m=null,x;WK.lastIndex=0;while((x=WK.exec(t)))m=x;if(!m)return;
 rest=t.slice(m.index+m[0].length).replace(/^[\s,.:;!¡¿?]+/,'').trim();
-clearTimeout(tmr);tmr=setTimeout(()=>{const r=rest;rest='';stopW();r.length>2?send(r):ack()},1300)};
+clearTimeout(tmr);tmr=setTimeout(()=>{const r=rest;rest='';stopW();convMode=true;
+if(r.length>2){send(r)}else{const L=['Sí, '+(cfg.addr||'señor')+'. Te escucho.','Dime, '+(cfg.addr||'señor')+'.','Aquí estoy, '+(cfg.addr||'señor')+'. Adelante.'];const mm=L[Math.floor(Math.random()*L.length)];add('j',mm);speak(mm)}
+},1300)};
 w.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){cfg.hf='0';sv();paint();stopW();add('j','Permite el micrófono para el modo manos libres.',Date.now(),false);return}if(e.error!='no-speech'){hfFails++;if(hfFails>=5)localStorage.setItem('jhfnoiseoff','1')}else hfFails=0;hfLastEnd=Date.now()};
 w.onend=()=>{wOn=false;w=null;hfLastEnd=Date.now()};
 try{w.start()}catch(e){wOn=false}}
 setInterval(()=>{if(wOn&&(cfg.hf!='1'||state!=''))return stopW();if(cfg.hf!='1'||state!=''||wOn)return;const gap=Math.min(2500+hfFails*1500,12000);if(Date.now()-hfLastEnd<gap)return;startW()},900);
-btn.onclick=()=>{cfg.hf=cfg.hf=='1'?'0':'1';sv();paint();const s=$('hfm');if(s)s.value=cfg.hf;if(cfg.hf=='1')S('','DI «JARVIS»');else stopW()};
+btn.onclick=()=>{cfg.hf=cfg.hf=='1'?'0':'1';sv();paint();const s=$('hfm');if(s)s.value=cfg.hf;if(cfg.hf=='1')S('','DI «JARVIS»');else{convMode=false;stopW()}};
 paint();
 const osp=window.speak;
 window.speak=function(t){
@@ -57,6 +65,6 @@ const t2=$('t2'),bx=document.createElement('div'),IS='width:100%;background:#0a1
 bx.innerHTML='<div class="row"><label>MODO MANOS LIBRES (DI «JARVIS» Y HABLA)</label><select id="hfm" style="'+IS+'"><option value="0">Apagado</option><option value="1">Encendido</option></select></div><div class="row"><label>COMO TE LLAMA JARVIS</label><input id="adr" placeholder="señor, jefe, jefa..." style="'+IS+'"></div>';
 t2.insertBefore(bx,t2.firstChild);
 $('hfm').value=cfg.hf;$('adr').value=cfg.addr;
-$('hfm').onchange=()=>{cfg.hf=$('hfm').value;sv();paint();if(cfg.hf!='1')stopW()};
+$('hfm').onchange=()=>{cfg.hf=$('hfm').value;sv();paint();if(cfg.hf!='1'){convMode=false;stopW()}};
 $('adr').onchange=()=>{cfg.addr=$('adr').value.trim()||'señor';sv()};
 })();
