@@ -13,16 +13,25 @@ let w=null,wOn=false,tmr=null,rest='';let hfFails=0,hfLastEnd=0;
 const btn=document.createElement('button');btn.className='ib';btn.id='hf';btn.textContent='👂';
 const sp=document.querySelector('#mainbar .sp');if(sp)sp.replaceWith(btn);
 const paint=()=>{btn.style.opacity=cfg.hf=='1'?'1':'.45';btn.style.boxShadow=cfg.hf=='1'?'0 0 18px var(--a)':'none'};
+let hfNoiseStream=null;
+function primeNoise(){
+if(localStorage.getItem('jhfnoiseoff')=='1')return;
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(s=>{
+hfNoiseStream=s;
+setTimeout(()=>{try{s.getTracks().forEach(tr=>tr.stop())}catch(e){}if(hfNoiseStream===s)hfNoiseStream=null},300)
+}).catch(()=>{})}
 function stopW(){clearTimeout(tmr);wOn=false;if(w){try{w.onend=null;w.onresult=null;w.onerror=null;w.abort()}catch(e){}w=null}}
 function ack(){const L=['Sí, '+cfg.addr+'.','A sus órdenes.','Dígame, '+cfg.addr+'.','Aquí estoy, '+cfg.addr+'.'],t=L[Math.floor(Math.random()*L.length)];
 add('j',t);speak(t);let n=0;const iv=setInterval(()=>{if(++n>60){clearInterval(iv);return}if(state==''){clearInterval(iv);$('mic').click()}},250)}
 function startW(){if(!R||wOn||cfg.hf!='1'||state!=''||document.hidden)return;
+primeNoise();
 wOn=true;w=new R();w.lang=cfg.lang;w.continuous=true;w.interimResults=true;
 w.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;t=t.trim();
 let m=null,x;WK.lastIndex=0;while((x=WK.exec(t)))m=x;if(!m)return;
 rest=t.slice(m.index+m[0].length).replace(/^[\s,.:;!¡¿?]+/,'').trim();
 clearTimeout(tmr);tmr=setTimeout(()=>{const r=rest;rest='';stopW();r.length>2?send(r):ack()},1300)};
-w.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){cfg.hf='0';sv();paint();stopW();add('j','Permite el micrófono para el modo manos libres.',Date.now(),false);return}if(e.error!='no-speech')hfFails++;else hfFails=0;hfLastEnd=Date.now()};
+w.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){cfg.hf='0';sv();paint();stopW();add('j','Permite el micrófono para el modo manos libres.',Date.now(),false);return}if(e.error!='no-speech'){hfFails++;if(hfFails>=5)localStorage.setItem('jhfnoiseoff','1')}else hfFails=0;hfLastEnd=Date.now()};
 w.onend=()=>{wOn=false;w=null;hfLastEnd=Date.now()};
 try{w.start()}catch(e){wOn=false}}
 setInterval(()=>{if(wOn&&(cfg.hf!='1'||state!=''))return stopW();if(cfg.hf!='1'||state!=''||wOn)return;const gap=Math.min(2500+hfFails*1500,12000);if(Date.now()-hfLastEnd<gap)return;startW()},900);
