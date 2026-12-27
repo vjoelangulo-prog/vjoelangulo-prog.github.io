@@ -12,3 +12,11 @@ logs=[]}}
 window.__jarvisDebugOn=false;
 window.startJarvisDebug=function(){window.__jarvisDebugOn=true;logs=[];setInterval(()=>{if(window.__jarvisDebugOn)dbg()},1500)};
 })();
+(function(){
+const prev=window.send;
+window.send=async function(t){
+t=(t||'').trim();
+if(/activa(?:me)? el diagn[oó]stico/i.test(t)){add('u',t);window.startJarvisDebug();window.__jarvisDebugOn=true;const m='Diagnóstico activado, voy a mostrarte los datos en el chat.';add('j',m);speak(m);return}
+if(/desactiva(?:me)? el diagn[oó]stico/i.test(t)){add('u',t);window.__jarvisDebugOn=false;const m='Diagnóstico desactivado.';add('j',m);speak(m);return}
+return prev(t)};
+})();
