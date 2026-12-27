@@ -3,8 +3,8 @@ const A=()=>(typeof cfg!=='undefined'&&cfg.addr)||'señor';
 const say=t=>{add('j',t);speak(t)};
 if(typeof cfg!=='undefined'){cfg.music=cfg.music||{likes:[],history:[]};}
 
-function openUrl(u){try{const w=window.open(u,'_blank');
-if(w){setTimeout(()=>{try{window.focus()}catch(e){}},50)}if(!w)say('No pude abrir la pestaña, '+A()+'. Revisa si el navegador bloqueó la ventana emergente.')}catch(e){say('No pude abrir eso, '+A()+'.')}}
+function openUrl(u){try{const myTab=window;const w=window.open(u,'_blank');
+if(w){setTimeout(()=>{try{myTab.focus()}catch(e){}},80)}if(!w)say('No pude abrir la pestaña, '+A()+'. Revisa si el navegador bloqueó la ventana emergente.')}catch(e){say('No pude abrir eso, '+A()+'.')}}
 const ytSearch=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 const spSearch=q=>'https://open.spotify.com/search/'+encodeURIComponent(q);
 
