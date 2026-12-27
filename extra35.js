@@ -3,7 +3,8 @@ const A=()=>(typeof cfg!=='undefined'&&cfg.addr)||'señor';
 const say=t=>{add('j',t);speak(t)};
 if(typeof cfg!=='undefined'){cfg.music=cfg.music||{likes:[],history:[]};}
 
-function openUrl(u){try{const w=window.open(u,'_blank');if(!w)say('No pude abrir la pestaña, '+A()+'. Revisa si el navegador bloqueó la ventana emergente.')}catch(e){say('No pude abrir eso, '+A()+'.')}}
+function openUrl(u){try{const w=window.open(u,'_blank');
+if(w){setTimeout(()=>{try{window.focus()}catch(e){}},50)}if(!w)say('No pude abrir la pestaña, '+A()+'. Revisa si el navegador bloqueó la ventana emergente.')}catch(e){say('No pude abrir eso, '+A()+'.')}}
 const ytSearch=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 const spSearch=q=>'https://open.spotify.com/search/'+encodeURIComponent(q);
 
@@ -15,7 +16,7 @@ const SITES={
  drive:{re:/drive/i,url:'https://drive.google.com/',name:'Drive'},
  youtube:{re:/youtube/i,url:'https://www.youtube.com/',name:'YouTube'}
 };
-const OPEN_RE=/^(?:jarvis[,\s]+)?(?:abre|entra a|[ée]ntra a|ingresa a|[áa]breme)\s+(.+)/i;
+const OPEN_RE=/^(?:jarvis[,\s]+)?(?:por favor[,\s]+)?(?:abre(?:me)?|entra(?:me)? a|[ée]ntra(?:me)? a|ingresa(?:me)? a|p[oó]n(?:me)?|m[eé]tete a|m[eé]teme a|necesito|quiero (?:entrar|ir) a|ll[eé]vame a|ve(?:te)? a|abre(?:me)? la p[aá]gina de)\s+(.+)/i;
 const MUSIC_SEARCH=/(?:busca|ponme)\s+(?:canciones|m[uú]sica)\s+de\s+(.+?)(?:\s+en\s+(youtube|spotify))?$/i;
 const MUSIC_PLAY=/^(?:jarvis[,\s]+)?(?:pon|reproduce|p[oó]ngame|p[oó]name|quiero escuchar)\s+(.+)/i;
 const MOOD_SAD=/(me siento triste|estoy triste|quiero m[uú]sica triste)/i;
@@ -25,15 +26,23 @@ function learnTaste(q){if(!cfg.music)return;const n=q.trim();if(n&&!cfg.music.li
 cfg.music.history.unshift({q:n,t:Date.now()});cfg.music.history=cfg.music.history.slice(0,40);sv()}
 
 let pending=null;
-function askPlatform(query,label){pending={query,label};say('¿En qué lo pongo, '+A()+': Spotify o YouTube?')}
+function askPlatform(query,label){
+if(cfg.musicPlat){const plat=cfg.musicPlat,u=plat==='spotify'?spSearch(query):ytSearch(query);
+openUrl(u,label+' en '+(plat==='spotify'?'Spotify':'YouTube'));
+say('Ahí tienes '+label+' en '+(plat==='spotify'?'Spotify':'YouTube')+', '+A()+'.');return}
+pending={query,label};say('¿En qué lo pongo, '+A()+': Spotify o YouTube? Di siempre Spotify o siempre YouTube si quieres que lo recuerde.')}
 
 const prev=window.send;
 window.send=async function(t){
 t=(t||'').trim();if(!t)return prev(t);
 
 if(pending){
- if(/spotify/i.test(t)){const p=pending;pending=null;add('u',t);openUrl(spSearch(p.query));say('Ahí tienes '+p.label+' en Spotify, '+A()+'.');return}
- if(/youtube/i.test(t)){const p=pending;pending=null;add('u',t);openUrl(ytSearch(p.query));say('Ahí tienes '+p.label+' en YouTube, '+A()+'.');return}
+ if(/spotify/i.test(t)){const p=pending;pending=null;add('u',t);openUrl(spSearch(p.query));
+if(/siempre/i.test(t)){cfg.musicPlat='spotify';sv();say('Listo, siempre lo pondré en Spotify, '+A()+'. Ahí tienes '+p.label+'.')}
+else say('Ahí tienes '+p.label+' en Spotify, '+A()+'.');return}
+ if(/youtube/i.test(t)){const p=pending;pending=null;add('u',t);openUrl(ytSearch(p.query));
+if(/siempre/i.test(t)){cfg.musicPlat='youtube';sv();say('Listo, siempre lo pondré en YouTube, '+A()+'. Ahí tienes '+p.label+'.')}
+else say('Ahí tienes '+p.label+' en YouTube, '+A()+'.');return}
  pending=null}
 
 if(MOOD_SAD.test(t)){add('u',t);askPlatform('música triste','música triste');return}
