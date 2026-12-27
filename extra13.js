@@ -68,3 +68,5 @@ $('hfm').value=cfg.hf;$('adr').value=cfg.addr;
 $('hfm').onchange=()=>{cfg.hf=$('hfm').value;sv();paint();if(cfg.hf!='1'){convMode=false;stopW()}};
 $('adr').onchange=()=>{cfg.addr=$('adr').value.trim()||'señor';sv()};
 })();
+console.log('JARVIS_DEBUG state='+state+' hf='+cfg.hf+' wOn='+wOn);
+setInterval(()=>console.log('JARVIS_DEBUG state='+state+' hf='+cfg.hf+' wOn='+wOn+' hfFails='+hfFails),2000);
