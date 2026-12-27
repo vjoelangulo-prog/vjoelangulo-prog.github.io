@@ -9,4 +9,8 @@ return oc(b)};
 
 const BLOCKED_HINT='El navegador bloqueó la ventana emergente. Revisa en la barra de direcciones si aparece un ícono de "ventana bloqueada" y permite el sitio, o usa el enlace que te dejé en el chat.';
 window.addEventListener('message',function(){},false);
+setInterval(function(){
+try{const test=window.open('about:blank','_jarvis_probe');
+if(test){test.close();window.__popupsOk=true}else{window.__popupsOk=false}}catch(e){window.__popupsOk=false}
+},30000);
 })();
