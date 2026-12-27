@@ -4,13 +4,13 @@ const K=[[/^(pausa|pausar|reanuda|continua|play)( la musica)?$/,'play'],[/^sigui
 [/^(sube|subir)( el)? volumen$/,'subir'],[/^(baja|bajar)( el)? volumen$/,'bajar'],[/^(silencio|silencia|quita el silencio)$/,'silencio']];
 function say(t){add('j',t);speak(t)}
 function cmd(s){
-let m=/^(?:(?:sube|subir|baja|bajar|pon|poner)(?:me)? )?(?:el )?volumen (?:a |al |en )?(\d{1,3}) ?(?:%|por ciento)?$/.exec(s);
+let m=/^(?:(?:sube|subir|baja|bajar|pon|poner)(?:me)? )?(?:el )?volumen (?:a |al |en )?(\d{1,3}) ?(?:%|por ?ciento)?$/.exec(s);
 if(m)return{a:'volumen',n:m[1]};
 for(const [re,a] of K)if(re.test(s))return{a:a,n:''};
 m=/^(?:abre|abreme|abrir) (?:el |la |los |las |mi |mis )?(.+)$/.exec(s);
 if(m){let n=m[1].replace(/^(app|aplicacion|programa) (de )?/,'');
 return{a:'abrir',n:{'bloc de notas':'bloc','wasap':'whatsapp','guasap':'whatsapp'}[n]||n}}}
-const prev=window.send;
+setTimeout(function(){const prev=window.send;
 window.send=async function(t){
 const s=(t||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^jarvis[,\s]+/,'').replace(/[.!¡]+/g,'').trim();
 const c=cmd(s);if(!c)return prev(t);
@@ -21,5 +21,5 @@ if(r.status==404)return prev(t);
 add('u',t);
 if(r.status==403){localStorage.removeItem('jpckey');return say('La clave no es correcta. Repite la orden.')}
 say(r.ok?'Hecho.':'No pude hacerlo en la laptop.')}
-catch(e){add('u',t);say('No encuentro Jarvis PC. Abre el archivo en la laptop.')}};
+catch(e){add('u',t);say('No encuentro Jarvis PC. Abre el archivo en la laptop.')}};},4000);
 })();
