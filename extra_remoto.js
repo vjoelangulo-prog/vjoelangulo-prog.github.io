@@ -4,6 +4,7 @@ setTimeout(function(){
 const prev=window.send,enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 function say(t){add('j',t);speak(t)}
+function envia(u,o){return new Promise((ok,mal)=>{const x=new XMLHttpRequest();x.open('POST',u);x.onload=()=>ok({ok:x.status==200});x.onerror=()=>navigator.sendBeacon&&navigator.sendBeacon(u,o.body)?ok({ok:true}):mal(new Error('el navegador bloqueo el envio'));x.send(o.body)})}
 function cmd(s){let m;
 if(m=/volumen (?:a |al |en )?(\d{1,3})/.exec(s))return['volumen',m[1]];
 if(/^(sube|subir) (el )?volumen$/.test(s))return['subir',''];
@@ -25,7 +26,7 @@ try{
 const canal='jarvis-'+hex(await crypto.subtle.digest('SHA-256',enc.encode(k+'canal'))).slice(0,32);
 const h=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);
 const d=Math.floor(Date.now()/1000)+'|'+c[0]+'|'+c[1];
-const r=await fetch('https://ntfy.sh/'+canal,{method:'POST',body:d+'|'+hex(await crypto.subtle.sign('HMAC',h,enc.encode(d)))});
+const r=await envia('https://ntfy.sh/'+canal,{method:'POST',body:d+'|'+hex(await crypto.subtle.sign('HMAC',h,enc.encode(d)))});
 say(r.ok?'Orden enviada a la laptop.':'No pude enviar la orden.')}
 catch(e){say('No pude enviar la orden: '+e.name+' - '+e.message)}};
 },6600);
