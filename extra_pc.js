@@ -4,6 +4,8 @@ const K=[[/^(pausa|pausar|reanuda|continua|play)( la musica)?$/,'play'],[/^sigui
 [/^(sube|subir)( el)? volumen$/,'subir'],[/^(baja|bajar)( el)? volumen$/,'bajar'],[/^(silencio|silencia|quita el silencio)$/,'silencio']];
 function say(t){add('j',t);speak(t)}
 function cmd(s){
+let T=/^(?:(abre|abrir)(?: una)? (?:nueva pestana|pestana nueva)|(cierra|cerrar)(?: la| esta)? pestana|(siguiente) pestana|pestana (siguiente)|(anterior) pestana|pestana (anterior)|(regresa|regresar|vuelve|volver)(?: a)?(?: la)? pestana(?: anterior)?|(recupera|reabre)(?: la)? pestana)$/.exec(s);
+if(T)return{a:'tab',n:T[1]?'nueva':T[2]?'cerrar':T[3]||T[4]?'siguiente':T[5]||T[6]||T[7]?'anterior':'recuperar'};
 if(/^(?:regresa|regresar|vuelve|volver)(?: a)?(?: la)? pestana(?: anterior)?$/.test(s))return{a:'tab',n:'anterior'};
 let m=/^(?:(?:sube|subir|baja|bajar|pon|poner)(?:me)? )?(?:el )?volumen (?:a |al |en )?(\d{1,3}) ?(?:%|por ?ciento)?$/.exec(s);
 if(m)return{a:'volumen',n:m[1]};
