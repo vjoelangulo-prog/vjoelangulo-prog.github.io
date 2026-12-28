@@ -7,6 +7,12 @@ function cmd(s){
 let m=/^(?:(?:sube|subir|baja|bajar|pon|poner)(?:me)? )?(?:el )?volumen (?:a |al |en )?(\d{1,3}) ?(?:%|por ?ciento)?$/.exec(s);
 if(m)return{a:'volumen',n:m[1]};
 for(const [re,a] of K)if(re.test(s))return{a:a,n:''};
+m=/^(?:busca|buscar|buscame) (.+?) en (?:google|internet|chrome)$/.exec(s);
+if(m)return{a:'buscar',n:m[1]};
+m=/^(?:cierra|cerrar|cierrame) (?:el |la |los |las |mi |mis )?(.+)$/.exec(s);
+if(m)return{a:'cerrar',n:m[1]};
+m=/^(?:cambia|cambiar|cambiate|ve|ir) (?:a |al )(?:la ventana (?:de )?)?(.+)$/.exec(s);
+if(m)return{a:'cambiar',n:m[1]};
 m=/^(?:abre|abreme|abrir) (?:el |la |los |las |mi |mis )?(.+)$/.exec(s);
 if(m){let n=m[1].replace(/^(app|aplicacion|programa) (de )?/,'');
 return{a:'abrir',n:{'bloc de notas':'bloc','wasap':'whatsapp','guasap':'whatsapp'}[n]||n}}}
