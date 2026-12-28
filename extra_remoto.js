@@ -27,6 +27,6 @@ const h=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA
 const d=Math.floor(Date.now()/1000)+'|'+c[0]+'|'+c[1];
 const r=await fetch('https://ntfy.sh/'+canal,{method:'POST',body:d+'|'+hex(await crypto.subtle.sign('HMAC',h,enc.encode(d)))});
 say(r.ok?'Orden enviada a la laptop.':'No pude enviar la orden.')}
-catch(e){say('No pude enviar la orden. Revisa el internet.')}};
+catch(e){say('No pude enviar la orden: '+e.name+' - '+e.message)}};
 },6600);
 })();
