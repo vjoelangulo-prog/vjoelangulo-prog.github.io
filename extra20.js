@@ -97,7 +97,16 @@ hb('CERRAR SESIÓN Y BORRAR ESTE CELULAR',()=>{if(confirm('Se borrarán los dato
 hb('ELIMINAR MI CUENTA',delAcc),
 hb('EDITAR CONFIGURACIÓN',()=>{editing=true;render()}),msgEl);
 status(st).catch(e=>{st.textContent='No pude revisar la nube: '+e.message})}
-async function auto(){if(!A||!C.projectId||localStorage.jsynced!='1'||!localStorage.jpass)return;try{const h=await hashOf(snapObj());if(h==localStorage.jsynchash)return;await upload(localStorage.jpass)}catch(e){}}
-setInterval(auto,90000);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
+let nb=false;async function auto(){if(nb||!A||!C.projectId||document.hidden)return;nb=true;try{
+const pw='jarvis-sync-v1::'+A.uid,j=await fs('GET'),f=j&&j.fields,t=f&&f.blob?f.updated.integerValue:'',h=await hashOf(snapObj()),nuevo=localStorage.jsynced!='1';
+const subir=async()=>{localStorage.jpass=pw;await upload(pw)};
+if(t&&t!==localStorage.jsynct){const d=JSON.parse(await unseal(f.blob.stringValue,pw));
+if(await hashOf(d)===h){localStorage.jsynced='1';localStorage.jpass=pw;localStorage.jsynchash=h;localStorage.jsynct=t}
+else if(nuevo||h===localStorage.jsynchash){if(sessionStorage.jnoq!==t){sessionStorage.jnoq=t;localStorage.jpass=pw;localStorage.jsynct=t;await download(pw);if(localStorage.jsynced!='1')localStorage.removeItem('jsynct')}}
+else await subir()}
+else if(!nuevo){if(h!==localStorage.jsynchash)await subir()}
+else if(!t&&(snapObj().jkeys||'[]').length>2)await subir()
+}catch(e){console.log('nube: '+e.message)}finally{nb=false}}
+setInterval(auto,30000);setTimeout(auto,4000);document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});
 render();
 })();
